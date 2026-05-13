@@ -1,0 +1,12 @@
+{
+    "appId": "com.a-chapdelaine.guardian",
+    "files": ["dist-electron", "dist-react"],
+    "icon": "",
+    "linux": {
+        "target": "AppImage",
+        "category": "Utility"
+    },
+    "win": {
+        "target": ["portable", "msi"]
+    }
+}
