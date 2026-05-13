@@ -1,8 +1,8 @@
 import {app, BrowserWindow} from 'electron'
 import path from 'path';
 import { isDev } from './util.js';
+import { pollResources } from './resourceManager.js';
 
-type test = string; // example typescript
 
 app.on("ready", ()=>{
     const mainWindow = new BrowserWindow({});
@@ -11,5 +11,6 @@ app.on("ready", ()=>{
     } else {
         mainWindow.loadFile(path.join(app.getAppPath(), '/dist-react/index.html'));
     }
-    mainWindow.loadFile(path.join(app.getAppPath() + '/dist-react/index.html'));
+  
+    pollResources();
 });
