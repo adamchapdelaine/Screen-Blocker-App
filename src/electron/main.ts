@@ -16,6 +16,11 @@ app.on("ready", () => {
       contextIsolation: true,
       nodeIntegration: false,
     },
+    // remove the default titlebar
+    // titleBarStyle: 'hidden',
+    // frame: false,
+    // expose window controls in Windows/Linux
+    ...(process.platform !== 'darwin' ? { titleBarOverlay: true } : {})
   });
 
   if (isDev()) {
