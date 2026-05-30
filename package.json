@@ -19,7 +19,8 @@
     "@tailwindcss/vite": "^4.3.0",
     "os-utils": "^0.0.14",
     "react": "^19.2.6",
-    "react-dom": "^19.2.6"
+    "react-dom": "^19.2.6",
+    "react-router-dom": "^7.16.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
