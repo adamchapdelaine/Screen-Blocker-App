@@ -2,10 +2,10 @@
 @import "tailwindcss";
 
 
-body {
-  background-color: #282c34;
-  color: white;
-  padding: 40px;
-  font-family: Arial;
-  text-align: center;
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden; /* Globally kills the accidental outer window scrollbars */
 }
