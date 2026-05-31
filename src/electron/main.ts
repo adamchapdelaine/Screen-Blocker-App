@@ -49,8 +49,24 @@ app.on("ready", () => {
 
         for (let i = 0; i < dataPayload.length; i++) {
           const app = dataPayload[i];
-          if (stdout.toLowerCase().includes(app.toLowerCase())) {
-            console.log('Found blocked app running!');
+          
+          const regex = new RegExp(`[^\\n]*${app}[^\\n]*\\.exe`, 'i');
+          const match = stdout.match(regex);
+
+          if (match) {
+            const exactExe = match[0].split(',')[0].replace(/"/g, '');
+            
+            console.log(`Found match: ${exactExe}. Sending kill signal...`);
+
+
+            exec(`taskKill /F /IM "${exactExe}"`, (killError, killStdout, killStderr) => {
+              if (killError || killStderr) {
+                console.log(`Failed to kill ${exactExe}:`, killError?.message || killStderr);
+                return;
+              }
+
+              console.log(`Successfully terminated ${exactExe}.`);
+            });
           }
         }
 
