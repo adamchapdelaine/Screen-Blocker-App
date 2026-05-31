@@ -1,24 +1,65 @@
+import { useState } from "react";
 import ProgressCircle from "../components/ProgressCircle";
 
+const { ipcRenderer } = (window as unknown as {require: (module: string) => { ipcRenderer: typeof import('electron').ipcRenderer } }).require('electron');
+
 function Blocker() {
-  return (
-    <div className='Blocker' style={{
-        display: 'flex', 
-        flexDirection: 'column', 
-        alignItems: 'center', 
-        width: '100%',
-        gap: '20px'
-    }}>
+    const [inputValue, setInputValue] = useState('');
 
-      <h2 className='Blocker-header'>Blocker</h2>
+    const [isFocusActive, setIsFocusActive] = useState(false);
 
-      <ProgressCircle progress={25} />
-    </div>
+    const handleToggleFocus = () => {
+        const nextActiveState = !isFocusActive;
+        setIsFocusActive(nextActiveState);
+
+        if (nextActiveState) {
+            const placeholderApps = ['spotify', 'discord']; // Temporary test data
+            ipcRenderer.send('start-focus', placeholderApps);
+        } else {
+            ipcRenderer.send('stop-focus');
+        }
+    };
+
+    return (
+        <div className="flex flex-col items-center p-6 bg-slate-950 text-slate-100 min-h-full">
+
+            <h2 className="text-2xl font-bold mb-6">Application Blocker</h2>
+
+            <div className="flex justify-center items-center py-4 my-2">
+                <ProgressCircle progress={25} />
+            </div>
+
+            <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
+                <label className="block text-sm font-medium text-slate-400 mb-3">
+                    Add Applications to Blocklist
+                </label>
+                <div className="flex gap-2 w-full">
+                    <input 
+                    type="text"
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    placeholder="e.g., spotify, discord"
+                    className="grow px-4 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:border-indigo-500"
+                    />
+                    <button className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-lg font-medium transition-colors">
+                    Add
+                    </button>
+                </div>
+            </div>
+            <button
+                onClick={handleToggleFocus}
+                className={`w-full max-w-md py-4 rounded-xl font-bold text-lg shadow-lg transition-all duration-200 transform active:scale-98 ${
+                    isFocusActive 
+                    ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-rose-950/50' 
+                    : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-950/50'
+                }`}
+            >
+                {isFocusActive ? 'Stop Focus Session' : 'Start Focus Session'}
+            </button>
+        
+        </div>
   );
 }
-
-
-
 
 
 export default Blocker;
