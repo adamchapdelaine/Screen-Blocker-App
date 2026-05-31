@@ -1,8 +1,9 @@
-import { app, BrowserWindow } from 'electron/main';
+import { app, BrowserWindow, ipcMain } from 'electron/main';
 import path from 'path';
 import { isDev } from './util.js';
 import { pollResources } from './resourceManager.js';
 import { getPreloadPath } from './pathResolver.js';
+import { exec } from 'child_process';
 
 app.on("ready", () => {
   console.log("App is ready");
@@ -35,4 +36,37 @@ app.on("ready", () => {
 
     pollResources();
    
+  let tracking: NodeJS.Timeout | null = null;
+
+  ipcMain.on('start-focus', (event, dataPayload) => {
+    console.log("!!! BACKEND RECEIVED START-FOCUS SIGNAL !!!", dataPayload);
+    tracking = setInterval(() => {
+      exec('tasklist /fo csv /nh', (error, stdout, stderr) => {
+        if (error || stderr) {
+          console.log('Error detected.')
+          return;
+        }
+
+        for (let i = 0; i < dataPayload.length; i++) {
+          const app = dataPayload[i];
+          if (stdout.toLowerCase().includes(app.toLowerCase())) {
+            console.log('Found blocked app running!');
+          }
+        }
+
+      });
+    }, 3000);
+  });
+
+  ipcMain.on('stop-focus', () => {
+    console.log("!!! BACKEND RECEIVED STOP-FOCUS SIGNAL !!!");
+    if (tracking !== null) {
+      clearInterval(tracking);
+      tracking = null;
+    }
+    
+    console.log("Stopped timer");
+  });
+  
 });
+

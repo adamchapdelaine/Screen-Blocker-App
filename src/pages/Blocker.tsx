@@ -1,7 +1,14 @@
+declare global {
+  interface Window {
+    ipcRenderer?: {
+      send: (channel: string, ...args: unknown[]) => void;
+    };
+  }
+}
+
 import { useState } from "react";
 import ProgressCircle from "../components/ProgressCircle";
 
-const { ipcRenderer } = (window as unknown as {require: (module: string) => { ipcRenderer: typeof import('electron').ipcRenderer } }).require('electron');
 
 function Blocker() {
     const [inputValue, setInputValue] = useState('');
@@ -14,9 +21,11 @@ function Blocker() {
 
         if (nextActiveState) {
             const placeholderApps = ['spotify', 'discord']; // Temporary test data
-            ipcRenderer.send('start-focus', placeholderApps);
+            console.log("Frontend sending apps to backend:", placeholderApps);
+            window.ipcRenderer?.send('start-focus', placeholderApps);
         } else {
-            ipcRenderer.send('stop-focus');
+            console.log("Frontend sending stop signal");
+            window.ipcRenderer?.send('stop-focus');
         }
     };
 
