@@ -1,3 +1,7 @@
+
+import { useState } from "react";
+import ProgressCircle from "../components/ProgressCircle";
+
 declare global {
   interface Window {
     ipcRenderer?: {
@@ -6,27 +10,36 @@ declare global {
   }
 }
 
-import { useState } from "react";
-import ProgressCircle from "../components/ProgressCircle";
 
 
-function Blocker() {
-    const [inputValue, setInputValue] = useState('');
+export default function Blocker() {
+    // States:
+    const [isFocusActive, setIsFocusActive] = useState<boolean>(false);
+    const [inputValue, setInputValue] = useState<string>('');
+    const [blockedApps, setBlockedApps] = useState<string[]>(['spotify', 'discord']);
+    // const [showList, setShowList] = useState<boolean>(false);
 
-    const [isFocusActive, setIsFocusActive] = useState(false);
 
     const handleToggleFocus = () => {
         const nextActiveState = !isFocusActive;
         setIsFocusActive(nextActiveState);
 
         if (nextActiveState) {
-            const placeholderApps = ['spotify', 'discord']; // Temporary test data
-            console.log("Frontend sending apps to backend:", placeholderApps);
-            window.ipcRenderer?.send('start-focus', placeholderApps);
+            console.log("Frontend sending apps to backend:", blockedApps);
+            window.ipcRenderer?.send('start-focus', blockedApps);
         } else {
             console.log("Frontend sending stop signal");
             window.ipcRenderer?.send('stop-focus');
         }
+    };
+
+    const handleAddClick = () => {
+        if (inputValue.trim() === "") {
+            return;
+        }
+
+        setBlockedApps([...blockedApps, inputValue]);
+        setInputValue("");
     };
 
     return (
@@ -50,7 +63,9 @@ function Blocker() {
                     placeholder="e.g., spotify, discord"
                     className="grow px-4 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:border-indigo-500"
                     />
-                    <button className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-lg font-medium transition-colors">
+                    <button       
+                        onClick={handleAddClick}
+                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-lg font-medium transition-colors">
                     Add
                     </button>
                 </div>
@@ -71,4 +86,3 @@ function Blocker() {
 }
 
 
-export default Blocker;
